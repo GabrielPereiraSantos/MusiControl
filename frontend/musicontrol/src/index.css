@@ -17,14 +17,18 @@ body, input, button, h1, h2, h3, h4, h5, h6, p, a, label {
 :root {
   --bg-color: #16213e;
   --panel-dark: #1e2749;
-  --accent: linear-gradient(90deg, #e60073, #9c1de7);
+  --accent-gradient: linear-gradient(90deg, #e60073, #9c1de7);
   --btn-hover: #ff4da6;
+  --card: #1b264f;
+  --muted: #bbb;
+  --border: rgba(255,255,255,0.06);
 }
 
 /* === GERAL === */
 body {
   background-color: var(--bg-color);
   min-height: 100vh;
+  /* manter centralização do layout existente */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -64,7 +68,7 @@ body {
 }
 
 .left-panel p {
-  color: #bbb;
+  color: var(--muted);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -85,6 +89,7 @@ body {
   flex-direction: column;
   width: 100%;
   max-width: 300px;
+  transition: all .15s ease;
 }
 
 .form h2 {
@@ -94,36 +99,43 @@ body {
 
 .form input {
   margin-bottom: 1rem;
-  padding: 0.8rem;
-  border: none;
+  padding: 0.9rem;
+  border: 2px solid rgba(255,255,255,0.04);
   border-radius: 8px;
   background: #2a335c;
   color: white;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
 
 .form input::placeholder {
   color: #ccc;
 }
 
+.form input:focus {
+  border-color: #e60073;
+  box-shadow: 0 6px 18px rgba(230,0,115,0.08);
+}
+
 .form button {
-  background: var(--accent);
+  background: var(--accent-gradient);
   border: none;
-  padding: 0.8rem;
+  padding: 0.9rem;
   border-radius: 8px;
   cursor: pointer;
   color: white;
   font-weight: bold;
-  transition: background 0.3s ease;
+  transition: background 0.2s ease, transform 0.12s ease;
 }
 
 .form button:hover {
   background: var(--btn-hover);
+  transform: translateY(-2px);
 }
 
 .form p {
   margin-top: 1rem;
   font-size: 0.8rem;
-  color: #bbb;
+  color: var(--muted);
   text-align: center;
 }
 
@@ -144,15 +156,21 @@ body {
   text-align: center;
 }
 
+/* small title style */
 .dashboard h1, .page h2 {
-  margin-bottom: 2rem;
+  margin-bottom: 1.2rem;
+  color: #e60073;
+  letter-spacing: 1px;
 }
 
+/* NAV buttons (dashboard) */
 .dashboard nav ul {
   list-style: none;
   display: flex;
   justify-content: center;
-  gap: 2rem;
+  gap: 1.5rem;
+  margin: 1rem 0 1.6rem 0;
+  padding: 0;
 }
 
 .dashboard nav a {
@@ -161,9 +179,187 @@ body {
   padding: 0.8rem 1.2rem;
   border-radius: 8px;
   text-decoration: none;
-  transition: 0.3s;
+  transition: background .18s ease, transform .12s ease;
+  border: 1px solid var(--border);
 }
 
 .dashboard nav a:hover {
   background: #e60073;
+  transform: translateY(-3px);
 }
+
+/* === GLOBAL BACK ARROW (styled only, appears where your JSX has a link) ===
+   This styles any anchor with class "back-arrow" OR any anchor that points to "/dashboard"
+   (many of your pages use <Link to="/dashboard">⬅ Voltar</Link>).
+   If your page already contains such link at the bottom, it will receive the styled look.
+*/
+a.back-arrow,
+a[href="/dashboard"] {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #2a335c;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #6c63ff;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid rgba(108,99,255,0.18);
+  box-shadow: 0 6px 18px rgba(36,45,85,0.35);
+  z-index: 50;
+  transition: transform .12s ease, background .12s ease, color .12s ease;
+}
+
+a.back-arrow svg,
+a[href="/dashboard"] svg {
+  width: 18px;
+  height: 18px;
+}
+
+a.back-arrow:hover,
+a[href="/dashboard"]:hover {
+  transform: translateX(-6px);
+  color: #ff79c6;
+  background: linear-gradient(90deg, rgba(230,0,115,0.06), rgba(156,29,231,0.06));
+}
+
+/* Hide the visual back-arrow on the login page and on the dashboard page
+   without changing JSX. Your login's outer element is .container and dashboard is .dashboard.
+   We hide only the back-arrow link that points to /dashboard inside .container (login),
+   and we hide the back-arrow inside the dashboard view too (if present).
+   NOTE: this keeps the LINK elements in place; only their visual box is hidden.
+*/
+.container a[href="/dashboard"],
+.dashboard a[href="/dashboard"],
+.container a.back-arrow,
+.dashboard a.back-arrow {
+  display: none;
+}
+
+/* If you want the back-arrow to appear in Cadastro (to go to login) add
+   a small link in the Cadastro JSX: <Link to='/' className='back-arrow'>⬅ Voltar</Link>
+   — the CSS above will style it automatically. */
+
+/* === DASHBOARD: position existing logout button (no JSX change required) ===
+   The Dashboard component already includes a plain <button onClick={handleLogout}>Sair</button>.
+   This rule will position that button at the top-right visually.
+*/
+.dashboard > button {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(108,99,255,0.18);
+  transition: transform .12s ease, opacity .12s ease;
+  z-index: 50;
+}
+
+.dashboard > button:hover {
+  transform: translateY(-3px);
+  opacity: 0.95;
+}
+
+/* === RELATÓRIOS — cards for graphs, filter row and table styling === */
+.relatorios-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.relatorio-card {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  min-height: 130px;
+}
+
+.relatorio-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: #ff79c6;
+  letter-spacing: 1px;
+}
+
+.relatorio-card .value {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* filter row */
+.filter-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  align-items: center;
+}
+
+/* select styling inside filter row */
+.filter-row select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0f1629;
+  border: 1px solid var(--border);
+  color: white;
+  font-weight: 700;
+}
+
+/* stylish table container used in reports / patrimonios / lists */
+.table-container {
+  margin-top: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+/* table base (applies to tables in your pages) */
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.table-container th {
+  text-align: left;
+  padding: 12px;
+  background: rgba(108,99,255,0.95);
+  color: white;
+  font-weight: 800;
+}
+
+.table-container td {
+  padding: 12px;
+  background: #151931;
+  color: #e6e6e6;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.table-container tr:hover td {
+  background: rgba(108,99,255,0.06);
+}
+
+/* responsive adjustments */
+@media (max-width: 980px) {
+  .container { width: 94%; height: auto; flex-direction: column; padding: 18px; }
+  .relatorios-cards { grid-template-columns: 1fr; }
+  .table-container table { min-width: 640px; }
+}
+
+/* small helpers */
+.center { text-align: center; }
+.muted { color: var(--muted); font-weight: 600; }
+
+/* end of index.css */
